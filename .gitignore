@@ -3,3 +3,4 @@ dist/
 *.vsix
 !docs/*.vsix
 .DS_Store
+CONVERSATION.md
