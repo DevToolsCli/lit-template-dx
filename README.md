@@ -73,6 +73,14 @@ También puedes descargar [lit-template-dx.vsix](https://devtoolscli.github.io/l
 - **Resaltador `TODO`:** decoraciones con color y marcas en el scrollbar para `TODO`, `FIXME`, `BUG`, `NOTE`, `HACK` y `PERF` en comentarios TS y HTML (`<!-- TODO: ... -->`).
 - **Componentes locales autónomos (`auto`):** en proyectos sin `lit-nx-devlayer`, autocompleta los componentes Lit del proyecto con auto-import relativo y guía de parámetros (`attr`, `?bool`, `.prop`, `@event`).
 
+### 7. Vista previa aislada de componentes Lit (Vite + Lit temporal)
+- **Detección automática en el Explorador:** marca los archivos que son componentes Lit con una insignia `◫` en el árbol de archivos y añade la sección **Lit Components** dentro del Explorador con un **ícono de ventanita (`$(open-preview)`)** por componente para abrir la vista previa en 1 clic (también disponible vía clic derecho o barra del editor).
+- **Entorno temporal reutilizable con copia base:** crea una sola vez un proyecto Vite + Lit en la carpeta temporal del sistema operativo (instalado con `npm` desde la plantilla interna de la extensión) y guarda una copia base limpia (`.base-template/`). Al cambiar de componente, restaura la copia base manteniendo `node_modules`, reemplaza el enlace simbólico `src` de forma inteligente (enlaza la carpeta `src` si existe, o la carpeta raíz del archivo) y edita `index.html` con la importación y etiqueta del componente.
+- **Panel interactivo dentro de VS Code:**
+  - **Dimensiones de visualización:** presets `Full`, `Desktop`, `Tablet`, `Mobile`, ancho/alto personalizable en `px`, rotación y selector de fondo (Claro, Oscuro, Cuadrícula).
+  - **Auto-detección de parámetros:** panel lateral en vivo con inputs de **texto plano** (strings, números, booleanos y `<slot>`) e **inputs de texto enriquecido con formato JSON** (resaltado de sintaxis, validación en tiempo real y formateador para objetos/arrays).
+  - **Terminal integrada:** muestra la salida en vivo de `npm` / `vite`, `console.*`, errores de runtime, `CustomEvent`s emitidos por el componente y un prompt interactivo con `$el`.
+
 ---
 
 ## Configuración (`settings.json`)
@@ -91,6 +99,11 @@ También puedes descargar [lit-template-dx.vsix](https://devtoolscli.github.io/l
 | `litTemplateDx.typoAssist` | `true` | Asistente tolerante a transposiciones de letras (dislexia leve). |
 | `litTemplateDx.todoHighlight` | `true` | Resaltador visual de `TODO`, `FIXME`, `BUG`, `NOTE`, `HACK`, `PERF`. |
 | `litTemplateDx.localComponentAutocomplete` | `"auto"` | `"auto"` (cede ante `lit-nx-devlayer`), `"always"` o `"off"`. |
+| `litTemplateDx.preview.defaultViewport` | `"full"` | Dimensión inicial del panel de vista previa (`"full"`, `"desktop"`, `"tablet"`, `"mobile"`). |
+| `litTemplateDx.preview.showTerminalOnStart` | `false` | Muestra la terminal integrada al abrir el panel de vista previa. |
+| `litTemplateDx.preview.showParamsOnStart` | `false` | Muestra el panel lateral de parámetros al abrir el panel de vista previa. |
+| `litTemplateDx.preview.tempDir` | `""` | Ruta opcional para la carpeta temporal Vite-Lit (vacío = carpeta temporal del SO). |
+| `litTemplateDx.explorerComponentDecorations` | `true` | Muestra la insignia visual `◫` en el Explorador sobre archivos de componentes Lit. |
 
 ---
 

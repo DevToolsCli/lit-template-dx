@@ -219,15 +219,32 @@ Module._load = function(req, parent, isMain) {
         visibleTextEditors: [],
         createTextEditorDecorationType: () => ({ dispose() {} }),
         onDidChangeActiveTextEditor: () => ({ dispose() {} }),
+        registerFileDecorationProvider: () => ({ dispose() {} }),
+        registerTreeDataProvider: () => ({ dispose() {} }),
       },
       workspace: {
         textDocuments: [],
         onDidOpenTextDocument: () => ({ dispose() {} }),
         onDidChangeTextDocument: () => ({ dispose() {} }),
+        onDidSaveTextDocument: () => ({ dispose() {} }),
         onDidCloseTextDocument: () => ({ dispose() {} }),
         onDidChangeConfiguration: () => ({ dispose() {} }),
+        createFileSystemWatcher: () => ({
+          onDidCreate: () => ({ dispose() {} }),
+          onDidChange: () => ({ dispose() {} }),
+          onDidDelete: () => ({ dispose() {} }),
+          dispose() {},
+        }),
         getConfiguration: () => ({ get: (_k, d) => d }),
       },
+      EventEmitter: class {
+        event = () => ({ dispose() {} });
+        fire() {}
+        dispose() {}
+      },
+      TreeItem: class {},
+      TreeItemCollapsibleState: { None: 0 },
+      ThemeColor: class {},
       extensions: { getExtension: () => undefined },
       CodeActionKind: { QuickFix: 'quickfix' },
       OverviewRulerLane: { Right: 4 },
@@ -237,7 +254,11 @@ Module._load = function(req, parent, isMain) {
 };
 const ext = require(${JSON.stringify(path.join(distDir, 'extension.js'))});
 if (typeof ext.activate !== 'function') throw new Error('Missing activate() export');
-const ctx = { subscriptions: [] };
+const ctx = {
+  subscriptions: [],
+  extensionPath: ${JSON.stringify(rootDir)},
+  workspaceState: { get: (_k, d) => d, update: () => Promise.resolve() },
+};
 ext.activate(ctx);
 console.log('  OK: Node runtime smoke test passed (' + ctx.subscriptions.length + ' disposables registered)');
 `;
@@ -264,6 +285,8 @@ const contentTypesXml = `<?xml version="1.0" encoding="utf-8"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
   <Default Extension=".json" ContentType="application/json"/>
   <Default Extension=".js" ContentType="application/javascript"/>
+  <Default Extension=".mjs" ContentType="application/javascript"/>
+  <Default Extension=".html" ContentType="text/html"/>
   <Default Extension=".md" ContentType="text/markdown"/>
   <Default Extension=".vsixmanifest" ContentType="text/xml"/>
   <Default Extension=".txt" ContentType="text/plain"/>
@@ -311,6 +334,7 @@ const entries: ZipEntry[] = [
 collectDirectoryEntries(path.join(rootDir, 'syntaxes'), 'extension/syntaxes', entries);
 collectDirectoryEntries(path.join(rootDir, 'snippets'), 'extension/snippets', entries);
 collectDirectoryEntries(path.join(rootDir, 'media'), 'extension/media', entries);
+collectDirectoryEntries(path.join(rootDir, 'templates'), 'extension/templates', entries);
 
 const vsixBuffer = createZipBuffer(entries);
 const vsixOut = path.join(distDir, 'lit-template-dx.vsix');

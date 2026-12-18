@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { LitComponentsExplorerProvider } from './providers/componentExplorerProvider.ts';
 import {
   CssFromComponentCompletionProvider,
   CssToComponentDefinitionProvider,
@@ -21,6 +22,7 @@ import {
 } from './providers/htmlTemplateProvider.ts';
 import { LitClassHelpersCompletionProvider } from './providers/litClassProvider.ts';
 import { StandaloneLocalComponentsProvider } from './providers/localComponentsProvider.ts';
+import { LitPreviewManager } from './providers/previewProvider.ts';
 import { TodoHighlighter } from './providers/todoHighlightProvider.ts';
 
 const SUPPORTED_LANGUAGE_IDS = new Set([
@@ -169,6 +171,25 @@ export function activate(context: vscode.ExtensionContext): void {
   // 8. TODO / FIXME / BUG / NOTE / HACK / PERF highlighter
   const todoHighlighter = new TodoHighlighter();
   context.subscriptions.push(todoHighlighter);
+
+  // 9. Isolated Lit Component Preview (temp Vite + Lit project + smart src symlink + interactive panel)
+  const previewManager = new LitPreviewManager(context);
+  const componentExplorer = new LitComponentsExplorerProvider();
+  context.subscriptions.push(
+    previewManager,
+    componentExplorer,
+    vscode.window.registerFileDecorationProvider(componentExplorer.decorationProvider),
+    vscode.window.registerTreeDataProvider('litTemplateDx.componentsView', componentExplorer),
+    vscode.commands.registerCommand(
+      'litTemplateDx.previewComponent',
+      (target?: vscode.Uri | { resourceUri?: vscode.Uri }) => {
+        void previewManager.openPreview(target);
+      }
+    ),
+    vscode.commands.registerCommand('litTemplateDx.refreshComponentsView', () => {
+      componentExplorer.refreshAll();
+    })
+  );
 
   let debounceTimer: ReturnType<typeof setTimeout> | null = null;
   const scheduleRefresh = (doc: vscode.TextDocument) => {

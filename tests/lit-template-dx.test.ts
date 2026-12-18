@@ -30,6 +30,14 @@ import {
   findTypoSuggestions,
 } from '../src/core/typoEngine.ts';
 import { analyzeDocumentDiagnostics } from '../src/core/diagnosticsCore.ts';
+import {
+  PreviewTempWorkspace,
+  analyzeComponentForPreview,
+  detectLitComponentFile,
+  discoverPreviewStyleLayers,
+  extractHostAttributePresets,
+  resolvePreviewMountTarget,
+} from '../src/core/previewCore.ts';
 import { findTodoAnnotations } from '../src/core/todoCore.ts';
 
 const tmpDirs: string[] = [];
@@ -377,5 +385,252 @@ describe('Active Auto Rename Tag (works even with editor.linkedEditing = false)'
         { rangeOffset: attrIdx, rangeLength: 1, text: 'b' }
       )
     ).toBeNull();
+  });
+});
+
+describe('Isolated Lit Component Preview (analysis, smart src symlink, reusable base temp workspace)', () => {
+  it('auto-detects tag, plain text vs rich JSON params, multiline defaults, slot, and CustomEvents', () => {
+    const src = `
+import { LitElement, html } from 'lit';
+import { customElement, property } from 'lit/decorators.js';
+
+@customElement('user-card')
+export class UserCard extends LitElement {
+  @property({ type: String }) title = 'Hola Lit';
+  @property({ type: Number }) count = 42;
+  @property({ type: Boolean }) disabled = true;
+  @property({ type: Array }) items: string[] = ['uno', 'dos'];
+  @property({ type: Object }) config: { theme: string; retries: number } = {
+    theme: 'dark',
+    retries: 3,
+  };
+
+  private notify() {
+    this.dispatchEvent(new CustomEvent('card-select', { detail: { ok: true } }));
+  }
+
+  override render() {
+    return html\`<div><h1>\${this.title}</h1><slot></slot></div>\`;
+  }
+}
+`;
+    const analysis = analyzeComponentForPreview(src, '/proj/src/components/user-card.ts');
+    expect(analysis.tagName).toBe('user-card');
+    expect(analysis.hasCustomElementRegistration).toBe(true);
+    expect(analysis.isLitComponent).toBe(true);
+    expect(analysis.hasSlot).toBe(true);
+    expect(analysis.events).toEqual(['card-select']);
+
+    const byName = Object.fromEntries(analysis.params.map((p) => [p.name, p]));
+    expect(byName.title.inputKind).toBe('text');
+    expect(byName.title.initialValue).toBe('Hola Lit');
+    expect(byName.count.inputKind).toBe('number');
+    expect(byName.count.initialValue).toBe('42');
+    expect(byName.disabled.inputKind).toBe('boolean');
+    expect(byName.disabled.initialValue).toBe(true);
+    expect(byName.items.inputKind).toBe('json');
+    expect(JSON.parse(String(byName.items.initialValue))).toEqual(['uno', 'dos']);
+    expect(byName.config.inputKind).toBe('json');
+    expect(JSON.parse(String(byName.config.initialValue))).toEqual({ theme: 'dark', retries: 3 });
+    expect(byName.__slot__.source).toBe('slot');
+  });
+
+  it('resolves smart src symlink target: uses ancestor src/ if present, or smart root folder otherwise', () => {
+    const root = makeTmpDir();
+
+    // Case A: project with src/
+    const projA = path.join(root, 'proj-a');
+    const compA = path.join(projA, 'src', 'ui', 'my-btn.ts');
+    fs.mkdirSync(path.dirname(compA), { recursive: true });
+    fs.writeFileSync(path.join(projA, 'package.json'), '{"name":"proj-a"}');
+    fs.writeFileSync(compA, '@customElement("my-btn") export class MyBtn extends LitElement {}');
+
+    const mountA = resolvePreviewMountTarget(compA, fs.readFileSync(compA, 'utf8'));
+    expect(mountA.mode).toBe('src-dir');
+    expect(mountA.targetDir).toBe(path.join(projA, 'src'));
+    expect(mountA.relativeImport).toBe('/src/ui/my-btn.ts');
+
+    // Case B: standalone folder without src/
+    const looseDir = path.join(root, 'loose-widget');
+    const compB = path.join(looseDir, 'my-chip.ts');
+    fs.mkdirSync(looseDir, { recursive: true });
+    fs.writeFileSync(compB, '@customElement("my-chip") export class MyChip extends LitElement {}');
+
+    const mountB = resolvePreviewMountTarget(compB, fs.readFileSync(compB, 'utf8'));
+    expect(mountB.mode).toBe('smart-root');
+    expect(mountB.targetDir).toBe(looseDir);
+    expect(mountB.relativeImport).toBe('/src/my-chip.ts');
+
+    // Case C: folder without src/ that imports ../shared/format inside a package
+    const projC = path.join(root, 'proj-c');
+    const compC = path.join(projC, 'components', 'my-table.ts');
+    const sharedC = path.join(projC, 'shared', 'format.ts');
+    fs.mkdirSync(path.dirname(compC), { recursive: true });
+    fs.mkdirSync(path.dirname(sharedC), { recursive: true });
+    fs.writeFileSync(path.join(projC, 'package.json'), '{"name":"proj-c"}');
+    fs.writeFileSync(sharedC, 'export const fmt = (v: string) => v;');
+    const srcC = 'import { fmt } from "../shared/format";\n@customElement("my-table") export class MyTable {}';
+    fs.writeFileSync(compC, srcC);
+
+    const mountC = resolvePreviewMountTarget(compC, srcC);
+    expect(mountC.mode).toBe('smart-root');
+    expect(mountC.targetDir).toBe(projC);
+    expect(mountC.relativeImport).toBe('/src/components/my-table.ts');
+  });
+
+  it('reuses temp workspace via base copy, swaps src symlink safely, edits index.html, and preserves node_modules', () => {
+    const root = makeTmpDir();
+    const tempPreviewRoot = path.join(root, 'temp-vite-lit');
+    const templatesDir = path.resolve(import.meta.dir, '..', 'templates', 'vite-lit');
+
+    // Component 1 inside src/
+    const proj1 = path.join(root, 'app-one');
+    const comp1 = path.join(proj1, 'src', 'cards', 'card-one.ts');
+    fs.mkdirSync(path.dirname(comp1), { recursive: true });
+    fs.writeFileSync(
+      comp1,
+      `@customElement('card-one')\nexport class CardOne extends LitElement { @property() label = 'A'; }`
+    );
+
+    // Component 2 outside any src/
+    const folder2 = path.join(root, 'standalone-two');
+    const comp2 = path.join(folder2, 'badge-two.ts');
+    fs.mkdirSync(folder2, { recursive: true });
+    fs.writeFileSync(
+      comp2,
+      `import { LitElement } from 'lit';\nexport class BadgeTwo extends LitElement {}`
+    );
+
+    const ws = new PreviewTempWorkspace(tempPreviewRoot);
+    const session1 = ws.prepareForComponent(templatesDir, comp1);
+    expect(fs.existsSync(path.join(tempPreviewRoot, '.base-template', 'index.html'))).toBe(true);
+    expect(fs.lstatSync(session1.srcSymlinkPath).isSymbolicLink()).toBe(true);
+    expect(fs.realpathSync(session1.srcSymlinkPath)).toBe(fs.realpathSync(path.join(proj1, 'src')));
+
+    const html1 = fs.readFileSync(session1.indexHtmlPath, 'utf8');
+    expect(html1).toContain('<card-one id="lit-preview-target"></card-one>');
+    expect(html1).toContain('import "/src/cards/card-one.ts";');
+
+    // Simulate installed node_modules (vite + lit) to confirm reuse across component switches
+    fs.mkdirSync(path.join(tempPreviewRoot, 'node_modules', 'vite'), { recursive: true });
+    fs.mkdirSync(path.join(tempPreviewRoot, 'node_modules', 'lit'), { recursive: true });
+    fs.writeFileSync(path.join(tempPreviewRoot, 'node_modules', 'vite', 'package.json'), '{}');
+    fs.writeFileSync(path.join(tempPreviewRoot, 'node_modules', 'lit', 'package.json'), '{}');
+
+    // Switch to Component 2 (singleton reuse + reset from base copy)
+    const session2 = ws.prepareForComponent(templatesDir, comp2);
+    expect(session2.needsNpmInstall).toBe(false);
+    expect(fs.lstatSync(session2.srcSymlinkPath).isSymbolicLink()).toBe(true);
+    expect(fs.realpathSync(session2.srcSymlinkPath)).toBe(fs.realpathSync(folder2));
+
+    const html2 = fs.readFileSync(session2.indexHtmlPath, 'utf8');
+    expect(html2).not.toContain('card-one');
+    expect(html2).toContain('<badge-two id="lit-preview-target"></badge-two>');
+    expect(html2).toContain('customElements.define("badge-two"');
+
+    // Crucial safety check: Component 1's real files were NEVER touched when removing the symlink
+    expect(fs.existsSync(comp1)).toBe(true);
+
+    // Clean reset removes symlink and restores base index.html without touching node_modules
+    ws.resetToBaseCopy();
+    expect(fs.existsSync(session2.srcSymlinkPath)).toBe(false);
+    expect(fs.existsSync(path.join(tempPreviewRoot, 'node_modules', 'vite', 'package.json'))).toBe(true);
+    expect(fs.readFileSync(session2.indexHtmlPath, 'utf8')).toContain('<!-- LIT_PREVIEW_TAG -->');
+  });
+
+  it('detects Lit component files accurately and ignores plain non-component TS modules', () => {
+    expect(
+      detectLitComponentFile(
+        `import { customElement } from 'lit/decorators.js';\n@customElement('nav-bar')\nexport class NavBar extends LitElement {}`,
+        '/app/src/nav-bar.ts'
+      )?.tagName
+    ).toBe('nav-bar');
+
+    expect(
+      detectLitComponentFile(
+        `export class HeroCard extends LitElement { render() { return html\`<div></div>\`; } }\ncustomElements.define('hero-card', HeroCard);`,
+        '/app/src/hero-card.ts'
+      )?.tagName
+    ).toBe('hero-card');
+
+    expect(
+      detectLitComponentFile(
+        `import { LitElement } from 'lit';\nexport class UnregisteredPanel extends LitElement {}`,
+        '/app/src/panel.ts'
+      )?.tagName
+    ).toBe('unregistered-panel');
+
+    // Plain utility module must NOT be flagged as a Lit component
+    expect(
+      detectLitComponentFile(
+        `export function formatCurrency(n: number) { return '$' + n.toFixed(2); }`,
+        '/app/src/utils/format.ts'
+      )
+    ).toBeNull();
+  });
+
+  it('mounts converted component bundle roots, follows component-entry re-exports, and auto-discovers token CSS layers', () => {
+    const root = makeTmpDir();
+    const bundle = path.join(root, 'layout-operaciones');
+    const mainDir = path.join(bundle, 'main-component');
+    const childDir = path.join(bundle, 'components', 'operaciones-header');
+    fs.mkdirSync(mainDir, { recursive: true });
+    fs.mkdirSync(childDir, { recursive: true });
+
+    const tokensPath = path.join(bundle, 'mockup-tokens.css');
+    fs.writeFileSync(
+      tokensPath,
+      `:host { --canvas: #090d16; --ink: #e8f0fc; }\n:host([data-theme="day"]) { --canvas: #edf3fa; }`
+    );
+    const entryPath = path.join(bundle, 'component-entry.ts');
+    fs.writeFileSync(entryPath, `export * from "./main-component/layout-operaciones";\n`);
+
+    const mainCss = path.join(mainDir, 'layout-operaciones.css');
+    fs.writeFileSync(mainCss, `.shell { display: flex; }`);
+    const mainTs = path.join(mainDir, 'layout-operaciones.ts');
+    fs.writeFileSync(
+      mainTs,
+      `import * as lit from "lit";\nimport { customElement } from "lit/decorators.js";\nimport tokens from "../mockup-tokens.css?inline";\nimport style from "./layout-operaciones.css?inline";\n@customElement("layout-operaciones")\nexport class LayoutOperaciones extends lit.LitElement { static styles = [lit.unsafeCSS(tokens), lit.unsafeCSS(style)]; }`
+    );
+
+    const childCss = path.join(childDir, 'operaciones-header.css');
+    fs.writeFileSync(childCss, `.topbar { color: var(--ink); }`);
+    const childTs = path.join(childDir, 'operaciones-header.ts');
+    fs.writeFileSync(
+      childTs,
+      `import * as lit from "lit";\nimport { customElement, property } from "lit/decorators.js";\nimport style from "./operaciones-header.css?inline";\n@customElement("operaciones-header")\nexport class OperacionesHeader extends lit.LitElement { @property() breadcrumb = "Resumen"; static styles = lit.unsafeCSS(style); }`
+    );
+
+    // 1. Previewing individual child component mounts whole bundle root & auto-enables mockup-tokens.css
+    const childMount = resolvePreviewMountTarget(childTs, fs.readFileSync(childTs, 'utf8'));
+    expect(childMount.mode).toBe('bundle-root');
+    expect(childMount.targetDir).toBe(bundle);
+    expect(childMount.relativeImport).toBe('/src/components/operaciones-header/operaciones-header.ts');
+
+    const childLayers = discoverPreviewStyleLayers(bundle, childTs, fs.readFileSync(childTs, 'utf8'));
+    const tokenLayer = childLayers.find((l) => l.label === 'mockup-tokens.css');
+    expect(tokenLayer?.kind).toBe('tokens');
+    expect(tokenLayer?.enabled).toBe(true);
+    expect(tokenLayer?.hostAttrs).toEqual([{ attr: 'data-theme', value: 'day' }]);
+    // Child's own imported CSS is NOT duplicated as an external layer
+    expect(childLayers.some((l) => l.label === 'operaciones-header.css')).toBe(false);
+
+    // 2. Main component already imports mockup-tokens.css directly -> NOT duplicated in layers
+    const mainLayers = discoverPreviewStyleLayers(bundle, mainTs, fs.readFileSync(mainTs, 'utf8'));
+    expect(mainLayers.some((l) => l.label === 'mockup-tokens.css')).toBe(false);
+
+    // 3. Previewing component-entry.ts follows re-export to <layout-operaciones>
+    const tempPreviewRoot = path.join(root, 'temp-vite-lit');
+    const templatesDir = path.resolve(import.meta.dir, '..', 'templates', 'vite-lit');
+    const ws = new PreviewTempWorkspace(tempPreviewRoot);
+    const entrySession = ws.prepareForComponent(templatesDir, entryPath);
+    expect(entrySession.analysis.tagName).toBe('layout-operaciones');
+    expect(entrySession.mountTarget.mode).toBe('bundle-root');
+    expect(entrySession.mountTarget.relativeImport).toBe('/src/main-component/layout-operaciones.ts');
+
+    expect(extractHostAttributePresets(':host([data-theme="day"]) {} :host([size="lg"]) {}')).toEqual([
+      { attr: 'data-theme', value: 'day' },
+      { attr: 'size', value: 'lg' },
+    ]);
   });
 });

@@ -2,7 +2,7 @@
   "name": "lit-template-dx",
   "displayName": "Lit Template DX",
   "description": "First-class editor experience for Lit inline templates (lit.html, html, lit.svg, css): syntax highlighting, HTML5 + Emmet autocomplete, Auto Close/Rename Tag, Biome-friendly indentation & formatting, smart paths, color picker, and sibling CSS class completion.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "devtoolscli",
   "icon": "media/icon.png",
   "license": "MIT",
@@ -39,16 +39,73 @@
     "onLanguage:typescriptreact",
     "onLanguage:javascript",
     "onLanguage:javascriptreact",
-    "onLanguage:css"
+    "onLanguage:css",
+    "onCommand:litTemplateDx.previewComponent",
+    "onView:litTemplateDx.componentsView"
   ],
   "main": "./dist/extension.js",
   "contributes": {
+    "views": {
+      "explorer": [
+        {
+          "id": "litTemplateDx.componentsView",
+          "name": "Lit Components"
+        }
+      ]
+    },
     "commands": [
       {
         "command": "litTemplateDx.formatTemplates",
         "title": "Lit Template DX: Formatear bloques lit.html / html en el archivo actual"
+      },
+      {
+        "command": "litTemplateDx.previewComponent",
+        "title": "Lit Template DX: Vista previa del componente Lit",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "litTemplateDx.refreshComponentsView",
+        "title": "Lit Template DX: Actualizar componentes Lit",
+        "icon": "$(refresh)"
       }
     ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "litTemplateDx.previewComponent",
+          "when": "resourceExtname =~ /\\.(ts|tsx|js|jsx)$/",
+          "group": "navigation@99"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "litTemplateDx.previewComponent",
+          "when": "editorLangId == typescript || editorLangId == typescriptreact || editorLangId == javascript || editorLangId == javascriptreact",
+          "group": "navigation@99"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "litTemplateDx.previewComponent",
+          "when": "editorLangId == typescript || editorLangId == typescriptreact || editorLangId == javascript || editorLangId == javascriptreact",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "litTemplateDx.previewComponent",
+          "when": "view == litTemplateDx.componentsView && viewItem == litComponentFile",
+          "group": "inline"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "litTemplateDx.refreshComponentsView",
+          "when": "view == litTemplateDx.componentsView",
+          "group": "navigation"
+        }
+      ]
+    },
     "grammars": [
       {
         "scopeName": "lit-template-dx.html.injection",
@@ -159,6 +216,32 @@
           "enum": ["auto", "always", "off"],
           "default": "auto",
           "description": "Autocompletado de componentes Lit locales del proyecto actual con auto-import relativo y guía de parámetros. En modo `auto`, se desactiva automáticamente si detecta la extensión `devtoolscli.lit-nx-devlayer` instalada para evitar duplicados."
+        },
+        "litTemplateDx.preview.defaultViewport": {
+          "type": "string",
+          "enum": ["full", "desktop", "tablet", "mobile"],
+          "default": "full",
+          "description": "Dimensión inicial del panel de vista previa aislada de componentes Lit."
+        },
+        "litTemplateDx.preview.showTerminalOnStart": {
+          "type": "boolean",
+          "default": false,
+          "description": "Muestra la terminal integrada (Vite/npm, consola y eventos) al abrir la vista previa del componente."
+        },
+        "litTemplateDx.preview.showParamsOnStart": {
+          "type": "boolean",
+          "default": false,
+          "description": "Muestra el panel lateral de parámetros auto-detectados al abrir la vista previa del componente."
+        },
+        "litTemplateDx.preview.tempDir": {
+          "type": "string",
+          "default": "",
+          "description": "Ruta opcional para la carpeta temporal del proyecto Vite-Lit de vista previa. Si se deja vacía, usa la carpeta temporal por defecto del sistema operativo."
+        },
+        "litTemplateDx.explorerComponentDecorations": {
+          "type": "boolean",
+          "default": true,
+          "description": "Muestra la insignia visual `◫` en el Explorador de archivos de VS Code sobre los archivos detectados como componentes Lit."
         }
       }
     }

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><!-- LIT_PREVIEW_TITLE --></title>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        min-height: 100vh;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: var(--preview-canvas-bg, #ffffff);
+        color: var(--preview-canvas-fg, #1e1e1e);
+        transition: background-color 140ms ease, color 140ms ease;
+      }
+
+      body[data-canvas-theme='dark'] {
+        --preview-canvas-bg: #1e1e1e;
+        --preview-canvas-fg: #e6e6e6;
+      }
+
+      body[data-canvas-theme='light'] {
+        --preview-canvas-bg: #ffffff;
+        --preview-canvas-fg: #1e1e1e;
+      }
+
+      body[data-canvas-theme='grid'] {
+        --preview-canvas-bg: #f6f8fa;
+        --preview-canvas-fg: #1e1e1e;
+        background-image:
+          linear-gradient(45deg, rgba(128, 128, 128, 0.12) 25%, transparent 25%),
+          linear-gradient(-45deg, rgba(128, 128, 128, 0.12) 25%, transparent 25%),
+          linear-gradient(45deg, transparent 75%, rgba(128, 128, 128, 0.12) 75%),
+          linear-gradient(-45deg, transparent 75%, rgba(128, 128, 128, 0.12) 75%);
+        background-size: 20px 20px;
+        background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+      }
+
+      body[data-canvas-theme='grid-dark'] {
+        --preview-canvas-bg: #18181b;
+        --preview-canvas-fg: #f4f4f5;
+        background-image:
+          linear-gradient(45deg, rgba(255, 255, 255, 0.06) 25%, transparent 25%),
+          linear-gradient(-45deg, rgba(255, 255, 255, 0.06) 25%, transparent 25%),
+          linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.06) 75%),
+          linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.06) 75%);
+        background-size: 20px 20px;
+        background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+      }
+
+      #lit-preview-stage {
+        min-height: 100vh;
+        width: 100%;
+        padding: 16px;
+      }
+
+      #lit-preview-stage[data-centered='true'] {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      #lit-preview-error {
+        display: none;
+        max-width: 720px;
+        margin: 24px auto;
+        padding: 14px 16px;
+        border-radius: 8px;
+        border: 1px solid #ef4444;
+        background: rgba(239, 68, 68, 0.1);
+        color: #b91c1c;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12px;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      body[data-canvas-theme='dark'] #lit-preview-error,
+      body[data-canvas-theme='grid-dark'] #lit-preview-error {
+        color: #fca5a5;
+      }
+    </style>
+  </head>
+  <body data-canvas-theme="light">
+    <div id="lit-preview-error"></div>
+    <main id="lit-preview-stage" data-centered="false">
+      <!-- LIT_PREVIEW_TAG -->
+    </main>
+    <script type="module" src="/preview-bridge.js"></script>
+    <!-- LIT_PREVIEW_IMPORT -->
+  </body>
+</html>

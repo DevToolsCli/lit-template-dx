@@ -1,0 +1,15 @@
+{
+  "name": "lit-template-dx-preview",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite"
+  },
+  "dependencies": {
+    "lit": "^3.2.1"
+  },
+  "devDependencies": {
+    "vite": "^6.2.0"
+  }
+}
