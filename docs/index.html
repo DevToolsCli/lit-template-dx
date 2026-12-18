@@ -235,12 +235,22 @@
           <div class="tab-panel active" data-panel="linux">
             <div class="install-step">
               <div class="step-label">
-                <span>Descarga e instala directamente desde GitHub Pages</span>
+                <span>Instalación rápida en 1 línea (detecta <code>code</code>, <code>cursor</code> o <code>windsurf</code>)</span>
                 <span class="badge badge--success">Recomendado</span>
               </div>
               <div class="code-box">
-                <pre><code id="cmd-linux">curl -fsSL https://devtoolscli.github.io/lit-template-dx/lit-template-dx.vsix -o /tmp/lit-template-dx.vsix &amp;&amp; code --install-extension /tmp/lit-template-dx.vsix --force</code></pre>
+                <pre><code id="cmd-linux">curl -fsSL https://devtoolscli.github.io/lit-template-dx/install.sh | bash</code></pre>
                 <button class="copy-btn" type="button" data-copy="cmd-linux">Copiar</button>
+              </div>
+            </div>
+            <div class="install-step">
+              <div class="step-label">
+                <span>Alternativa directa sin script</span>
+                <a href="./install.sh">Ver install.sh →</a>
+              </div>
+              <div class="code-box">
+                <pre><code id="cmd-linux-direct">curl -fsSL https://devtoolscli.github.io/lit-template-dx/lit-template-dx.vsix -o /tmp/lit-template-dx.vsix &amp;&amp; code --install-extension /tmp/lit-template-dx.vsix --force</code></pre>
+                <button class="copy-btn" type="button" data-copy="cmd-linux-direct">Copiar</button>
               </div>
             </div>
           </div>
@@ -248,12 +258,22 @@
           <div class="tab-panel" data-panel="windows">
             <div class="install-step">
               <div class="step-label">
-                <span>Descarga e instala en PowerShell</span>
+                <span>Instalación rápida en 1 línea (PowerShell)</span>
                 <span class="badge badge--info">Windows</span>
               </div>
               <div class="code-box">
-                <pre><code id="cmd-windows">Invoke-WebRequest https://devtoolscli.github.io/lit-template-dx/lit-template-dx.vsix -OutFile "$env:TEMP\lit-template-dx.vsix"; code --install-extension "$env:TEMP\lit-template-dx.vsix" --force</code></pre>
+                <pre><code id="cmd-windows">irm https://devtoolscli.github.io/lit-template-dx/install.ps1 | iex</code></pre>
                 <button class="copy-btn" type="button" data-copy="cmd-windows">Copiar</button>
+              </div>
+            </div>
+            <div class="install-step">
+              <div class="step-label">
+                <span>Alternativa directa sin script</span>
+                <a href="./install.ps1">Ver install.ps1 →</a>
+              </div>
+              <div class="code-box">
+                <pre><code id="cmd-windows-direct">Invoke-WebRequest https://devtoolscli.github.io/lit-template-dx/lit-template-dx.vsix -OutFile "$env:TEMP\lit-template-dx.vsix"; code --install-extension "$env:TEMP\lit-template-dx.vsix" --force</code></pre>
+                <button class="copy-btn" type="button" data-copy="cmd-windows-direct">Copiar</button>
               </div>
             </div>
           </div>

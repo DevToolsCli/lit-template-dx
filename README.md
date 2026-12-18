@@ -19,17 +19,17 @@
 
 ## Instalación rápida
 
-### Descarga directa desde GitHub Pages (Linux / macOS)
+### Linux / macOS
 ```bash
-curl -fsSL https://devtoolscli.github.io/lit-template-dx/lit-template-dx.vsix -o /tmp/lit-template-dx.vsix \
-  && code --install-extension /tmp/lit-template-dx.vsix --force
+curl -fsSL https://devtoolscli.github.io/lit-template-dx/install.sh | bash
 ```
 
-### Descarga directa desde GitHub Pages (Windows PowerShell)
+### Windows (PowerShell)
 ```powershell
-Invoke-WebRequest https://devtoolscli.github.io/lit-template-dx/lit-template-dx.vsix -OutFile "$env:TEMP\lit-template-dx.vsix"
-code --install-extension "$env:TEMP\lit-template-dx.vsix" --force
+irm https://devtoolscli.github.io/lit-template-dx/install.ps1 | iex
 ```
+
+*(Detectan automáticamente `code`, `code-insiders`, `cursor` o `windsurf` y descargan el `.vsix` validando su firma ZIP antes de instalarlo.)*
 
 También puedes descargar [lit-template-dx.vsix](https://devtoolscli.github.io/lit-template-dx/lit-template-dx.vsix) e instalarlo en VS Code desde **Extensiones → `...` → Instalar desde VSIX...**.
 
