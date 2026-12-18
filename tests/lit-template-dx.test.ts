@@ -2,6 +2,12 @@ import { afterEach, describe, expect, it } from 'bun:test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import {
+  compareSemver,
+  isValidVsixBuffer,
+  parseLatestReleasePayload,
+  shouldRunBackgroundUpdateCheck,
+} from '../src/core/autoUpdaterCore.ts';
 import { computeAutoRenameTagEdit } from '../src/core/autoRenameTag.ts';
 import {
   collectDocumentCssSymbols,
@@ -632,5 +638,52 @@ export class UserCard extends LitElement {
       { attr: 'data-theme', value: 'day' },
       { attr: 'size', value: 'lg' },
     ]);
+  });
+});
+
+describe('Auto-updater core & latest-release installer checks', () => {
+  it('compares semver versions accurately including v-prefix and pre-releases', () => {
+    expect(compareSemver('0.2.1', '0.2.0')).toBe(1);
+    expect(compareSemver('v0.2.0', '0.2.0')).toBe(0);
+    expect(compareSemver('0.1.9', '0.2.0')).toBe(-1);
+    expect(compareSemver('1.0.0', '1.0.0-beta.1')).toBe(1);
+  });
+
+  it('parses GitHub /releases/latest JSON, validates VSIX PK magic header, and throttles checks', () => {
+    const parsed = parseLatestReleasePayload({
+      tag_name: 'v0.3.0',
+      html_url: 'https://github.com/DevToolsCli/lit-template-dx/releases/tag/v0.3.0',
+      body: 'Release notes',
+      assets: [
+        {
+          name: 'lit-template-dx.vsix',
+          browser_download_url:
+            'https://github.com/DevToolsCli/lit-template-dx/releases/download/v0.3.0/lit-template-dx.vsix',
+        },
+      ],
+    });
+    expect(parsed?.version).toBe('0.3.0');
+    expect(parsed?.vsixUrl).toContain('/releases/download/v0.3.0/lit-template-dx.vsix');
+
+    const goodBuf = Buffer.alloc(2048);
+    goodBuf[0] = 0x50;
+    goodBuf[1] = 0x4b;
+    expect(isValidVsixBuffer(goodBuf)).toBe(true);
+    expect(isValidVsixBuffer(Buffer.from('<html>404</html>'))).toBe(false);
+
+    const now = Date.now();
+    expect(shouldRunBackgroundUpdateCheck(undefined, now, 12)).toBe(true);
+    expect(shouldRunBackgroundUpdateCheck(now - 2 * 60 * 60 * 1000, now, 12)).toBe(false);
+    expect(shouldRunBackgroundUpdateCheck(now - 13 * 60 * 60 * 1000, now, 12)).toBe(true);
+  });
+
+  it('ensures install.sh and install.ps1 prioritize GitHub Releases latest download URL', () => {
+    const sh = fs.readFileSync(path.resolve(import.meta.dir, '..', 'docs', 'install.sh'), 'utf8');
+    const ps1 = fs.readFileSync(path.resolve(import.meta.dir, '..', 'docs', 'install.ps1'), 'utf8');
+    const latestUrl = 'https://github.com/DevToolsCli/lit-template-dx/releases/latest/download/lit-template-dx.vsix';
+    expect(sh).toContain(latestUrl);
+    expect(ps1).toContain(latestUrl);
+    expect(sh.indexOf('"$RELEASE_VSIX_URL"')).toBeLessThan(sh.indexOf('PAGES_VSIX_URL}?t='));
+    expect(ps1.indexOf('$ReleaseVsixUrl -OutFile')).toBeLessThan(ps1.indexOf('$PagesVsixUrl?t='));
   });
 });

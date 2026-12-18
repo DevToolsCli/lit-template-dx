@@ -257,7 +257,9 @@ if (typeof ext.activate !== 'function') throw new Error('Missing activate() expo
 const ctx = {
   subscriptions: [],
   extensionPath: ${JSON.stringify(rootDir)},
+  extension: { packageJSON: { version: '0.2.1' } },
   workspaceState: { get: (_k, d) => d, update: () => Promise.resolve() },
+  globalState: { get: (_k, d) => d, update: () => Promise.resolve() },
 };
 ext.activate(ctx);
 console.log('  OK: Node runtime smoke test passed (' + ctx.subscriptions.length + ' disposables registered)');

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PAGES_VSIX_URL="https://devtoolscli.github.io/lit-template-dx/lit-template-dx.vsix"
 RELEASE_VSIX_URL="https://github.com/DevToolsCli/lit-template-dx/releases/latest/download/lit-template-dx.vsix"
+PAGES_VSIX_URL="https://devtoolscli.github.io/lit-template-dx/lit-template-dx.vsix"
 EDITOR_CMD="${LIT_TEMPLATE_DX_EDITOR:-}"
 
 while [[ $# -gt 0 ]]; do
@@ -40,7 +40,7 @@ detect_editor() {
   done
 
   echo "Error: no se detectó VS Code (code, code-insiders, cursor o windsurf) en tu PATH." >&2
-  echo "Puedes descargar el .vsix manualmente desde: $PAGES_VSIX_URL" >&2
+  echo "Puedes descargar la última versión manualmente desde: $RELEASE_VSIX_URL" >&2
   return 1
 }
 
@@ -49,10 +49,10 @@ TMP_VSIX="$(mktemp -t lit-template-dx-XXXXXX.vsix)"
 cleanup() { rm -f "$TMP_VSIX"; }
 trap cleanup EXIT
 
-echo "→ Descargando lit-template-dx.vsix..."
-if ! curl -fsSL "$PAGES_VSIX_URL" -o "$TMP_VSIX" 2>/dev/null; then
-  echo "→ Reintentando desde GitHub Releases..."
-  curl -fsSL "$RELEASE_VSIX_URL" -o "$TMP_VSIX"
+echo "→ Descargando última versión de lit-template-dx.vsix (GitHub Releases latest)..."
+if ! curl -fsSL -H "Cache-Control: no-cache" "$RELEASE_VSIX_URL" -o "$TMP_VSIX" 2>/dev/null; then
+  echo "→ Reintentando desde GitHub Pages..."
+  curl -fsSL -H "Cache-Control: no-cache" "${PAGES_VSIX_URL}?t=$(date +%s)" -o "$TMP_VSIX"
 fi
 
 # Validar firma ZIP/VSIX ("PK")
@@ -62,8 +62,8 @@ if [[ "$MAGIC" != "PK" ]]; then
   exit 1
 fi
 
-echo "→ Instalando devtoolscli.lit-template-dx en '$EDITOR_BIN'..."
+echo "→ Instalando última versión de devtoolscli.lit-template-dx en '$EDITOR_BIN'..."
 "$EDITOR_BIN" --install-extension "$TMP_VSIX" --force
 
-echo "✓ Lit Template DX instalada correctamente en '$EDITOR_BIN'."
+echo "✓ Lit Template DX (última versión) instalada correctamente en '$EDITOR_BIN'."
 echo "  Si tienes el editor abierto, ejecuta: Developer: Reload Window"

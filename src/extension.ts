@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { LitAutoUpdater } from './providers/autoUpdaterProvider.ts';
 import { LitComponentsExplorerProvider } from './providers/componentExplorerProvider.ts';
 import {
   CssFromComponentCompletionProvider,
@@ -190,6 +191,16 @@ export function activate(context: vscode.ExtensionContext): void {
       componentExplorer.refreshAll();
     })
   );
+
+  // 10. Auto-updater from GitHub Releases (`latest`) + manual check command
+  const autoUpdater = new LitAutoUpdater(context);
+  context.subscriptions.push(
+    autoUpdater,
+    vscode.commands.registerCommand('litTemplateDx.checkForUpdates', () => {
+      void autoUpdater.checkForUpdates(true);
+    })
+  );
+  autoUpdater.scheduleStartupCheck();
 
   let debounceTimer: ReturnType<typeof setTimeout> | null = null;
   const scheduleRefresh = (doc: vscode.TextDocument) => {

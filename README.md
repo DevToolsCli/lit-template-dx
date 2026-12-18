@@ -104,6 +104,7 @@ También puedes descargar [lit-template-dx.vsix](https://devtoolscli.github.io/l
 | `litTemplateDx.preview.showParamsOnStart` | `false` | Muestra el panel lateral de parámetros al abrir el panel de vista previa. |
 | `litTemplateDx.preview.tempDir` | `""` | Ruta opcional para la carpeta temporal Vite-Lit (vacío = carpeta temporal del SO). |
 | `litTemplateDx.explorerComponentDecorations` | `true` | Muestra la insignia visual `◫` en el Explorador sobre archivos de componentes Lit. |
+| `litTemplateDx.autoUpdate` | `"auto"` | Auto-actualización desde GitHub Releases (`"auto"`, `"notify"` u `"off"`). |
 
 ---
 

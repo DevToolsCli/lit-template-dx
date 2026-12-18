@@ -2,7 +2,7 @@
   "name": "lit-template-dx",
   "displayName": "Lit Template DX",
   "description": "First-class editor experience for Lit inline templates (lit.html, html, lit.svg, css): syntax highlighting, HTML5 + Emmet autocomplete, Auto Close/Rename Tag, Biome-friendly indentation & formatting, smart paths, color picker, and sibling CSS class completion.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "publisher": "devtoolscli",
   "icon": "media/icon.png",
   "license": "MIT",
@@ -41,6 +41,7 @@
     "onLanguage:javascriptreact",
     "onLanguage:css",
     "onCommand:litTemplateDx.previewComponent",
+    "onCommand:litTemplateDx.checkForUpdates",
     "onView:litTemplateDx.componentsView"
   ],
   "main": "./dist/extension.js",
@@ -67,6 +68,10 @@
         "command": "litTemplateDx.refreshComponentsView",
         "title": "Lit Template DX: Actualizar componentes Lit",
         "icon": "$(refresh)"
+      },
+      {
+        "command": "litTemplateDx.checkForUpdates",
+        "title": "Lit Template DX: Buscar actualizaciones"
       }
     ],
     "menus": {
@@ -242,6 +247,12 @@
           "type": "boolean",
           "default": true,
           "description": "Muestra la insignia visual `◫` en el Explorador de archivos de VS Code sobre los archivos detectados como componentes Lit."
+        },
+        "litTemplateDx.autoUpdate": {
+          "type": "string",
+          "enum": ["auto", "notify", "off"],
+          "default": "auto",
+          "description": "Auto-actualización desde GitHub Releases: `auto` descarga e instala nuevas versiones automáticamente y ofrece recargar; `notify` avisa antes de instalar; `off` desactiva comprobaciones automáticas."
         }
       }
     }
