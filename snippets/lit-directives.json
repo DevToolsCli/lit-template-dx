@@ -1,0 +1,86 @@
+{
+  "Lit when directive": {
+    "prefix": "lwhen",
+    "body": [
+      "\\${when(${1:condition}, () => lit.html`${2}`, () => lit.html`${3}`)}"
+    ],
+    "description": "Directiva Lit when(cond, trueCase, falseCase)"
+  },
+  "Lit map directive": {
+    "prefix": "lmap",
+    "body": [
+      "\\${map(${1:items}, (${2:item}) => lit.html`${3}`)}"
+    ],
+    "description": "Directiva Lit map(items, fn)"
+  },
+  "Lit repeat directive": {
+    "prefix": "lrepeat",
+    "body": [
+      "\\${repeat(${1:items}, (${2:item}) => ${2:item}.${3:id}, (${2:item}, ${4:index}) => lit.html`${5}`)}"
+    ],
+    "description": "Directiva Lit repeat(items, keyFn, templateFn)"
+  },
+  "Lit classMap directive": {
+    "prefix": "lclass",
+    "body": [
+      "class=\\${classMap({ ${1:active}: ${2:this.active} })}"
+    ],
+    "description": "Directiva Lit classMap({...})"
+  },
+  "Lit styleMap directive": {
+    "prefix": "lstyle",
+    "body": [
+      "style=\\${styleMap({ ${1:color}: ${2:this.color} })}"
+    ],
+    "description": "Directiva Lit styleMap({...})"
+  },
+  "Lit nothing sentinel": {
+    "prefix": "lnothing",
+    "body": [
+      "\\${${1:condition} ? lit.html`${2}` : nothing}"
+    ],
+    "description": "Render condicional con sentinel nothing de Lit"
+  },
+  "Lit unsafeHTML directive": {
+    "prefix": "lunsafehtml",
+    "body": [
+      "\\${unsafeHTML(${1:rawHtml})}"
+    ],
+    "description": "Renderiza HTML crudo con unsafeHTML (sanitizar si proviene del usuario)"
+  },
+  "Lit unsafeSVG directive": {
+    "prefix": "lunsafesvg",
+    "body": [
+      "\\${unsafeSVG(${1:rawSvg})}"
+    ],
+    "description": "Renderiza SVG crudo con unsafeSVG"
+  },
+  "Lit unsafeMathML directive": {
+    "prefix": "lunsafemathml",
+    "body": [
+      "\\${unsafeMathML(${1:rawMathml})}"
+    ],
+    "description": "Renderiza MathML crudo con unsafeMathML"
+  },
+  "Lit unsafeStatic tag": {
+    "prefix": "lunsafestatic",
+    "body": [
+      "staticHtml`<\\${unsafeStatic(${1:tagName})}>$0</\\${unsafeStatic(${1:tagName})}>`"
+    ],
+    "description": "Etiqueta dinámica con lit/static-html (unsafeStatic)"
+  },
+  "Lit live directive": {
+    "prefix": "llive",
+    "body": [
+      ".value=\\${live(${1:this.value})}"
+    ],
+    "description": "Directiva Lit live(value) para inputs controlados"
+  },
+  "Lit ref directive": {
+    "prefix": "lref",
+    "body": [
+      "\\${ref(${1:this.inputRef})}"
+    ],
+    "description": "Directiva Lit ref(elementRef) para referencia directa al nodo DOM"
+  }
+}

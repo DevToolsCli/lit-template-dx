@@ -1,0 +1,183 @@
+{
+  "name": "lit-template-dx",
+  "displayName": "Lit Template DX",
+  "description": "First-class editor experience for Lit inline templates (lit.html, html, lit.svg, css): syntax highlighting, HTML5 + Emmet autocomplete, Auto Close/Rename Tag, Biome-friendly indentation & formatting, smart paths, color picker, and sibling CSS class completion.",
+  "version": "0.1.0",
+  "publisher": "devtoolscli",
+  "icon": "media/icon.png",
+  "license": "MIT",
+  "homepage": "https://devtoolscli.github.io/lit-template-dx/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DevToolsCli/lit-template-dx.git"
+  },
+  "bugs": {
+    "url": "https://github.com/DevToolsCli/lit-template-dx/issues"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets",
+    "Formatters",
+    "Other"
+  ],
+  "keywords": [
+    "lit",
+    "lit-html",
+    "web-components",
+    "html",
+    "css",
+    "emmet",
+    "auto-close-tag",
+    "auto-rename-tag",
+    "biome"
+  ],
+  "activationEvents": [
+    "onLanguage:typescript",
+    "onLanguage:typescriptreact",
+    "onLanguage:javascript",
+    "onLanguage:javascriptreact",
+    "onLanguage:css"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "litTemplateDx.formatTemplates",
+        "title": "Lit Template DX: Formatear bloques lit.html / html en el archivo actual"
+      }
+    ],
+    "grammars": [
+      {
+        "scopeName": "lit-template-dx.html.injection",
+        "path": "./syntaxes/lit-html.tmLanguage.json",
+        "injectTo": [
+          "source.ts",
+          "source.tsx",
+          "source.js",
+          "source.jsx"
+        ],
+        "embeddedLanguages": {
+          "meta.embedded.block.html.lit": "html",
+          "meta.embedded.block.svg.lit": "html"
+        }
+      },
+      {
+        "scopeName": "lit-template-dx.css.injection",
+        "path": "./syntaxes/lit-css.tmLanguage.json",
+        "injectTo": [
+          "source.ts",
+          "source.tsx",
+          "source.js",
+          "source.jsx"
+        ],
+        "embeddedLanguages": {
+          "meta.embedded.block.css.lit": "css"
+        }
+      }
+    ],
+    "snippets": [
+      {
+        "language": "typescript",
+        "path": "./snippets/lit-directives.json"
+      },
+      {
+        "language": "javascript",
+        "path": "./snippets/lit-directives.json"
+      },
+      {
+        "language": "typescriptreact",
+        "path": "./snippets/lit-directives.json"
+      },
+      {
+        "language": "javascriptreact",
+        "path": "./snippets/lit-directives.json"
+      }
+    ],
+    "configuration": {
+      "title": "Lit Template DX",
+      "properties": {
+        "litTemplateDx.autoCloseTag": {
+          "type": "boolean",
+          "default": true,
+          "description": "Cierra automáticamente tags HTML y Custom Elements dentro de lit.html`...` / html`...` al escribir `>`."
+        },
+        "litTemplateDx.autoRenameTag": {
+          "type": "boolean",
+          "default": true,
+          "description": "Sincroniza automáticamente el tag de apertura y cierre al renombrarlo dentro de lit.html`...`."
+        },
+        "litTemplateDx.autoIndentOnEnter": {
+          "type": "boolean",
+          "default": true,
+          "description": "Indenta automáticamente al pulsar Enter entre tags (`<div>|</div>`) dentro de lit.html`...`."
+        },
+        "litTemplateDx.html5Autocomplete": {
+          "type": "boolean",
+          "default": true,
+          "description": "Habilita autocompletado de tags HTML5, atributos, valores y eventos DOM en formato Lit (`@click=${...}`)."
+        },
+        "litTemplateDx.emmet": {
+          "type": "boolean",
+          "default": true,
+          "description": "Habilita expansión rápida estilo Emmet (`div.card>h2+p`) dentro de lit.html`...`."
+        },
+        "litTemplateDx.siblingCssCompletion": {
+          "type": "boolean",
+          "default": true,
+          "description": "Autocompleta clases (`class=\"...\"`) y variables (`var(--...)`) desde archivos `.css?inline` importados."
+        },
+        "litTemplateDx.smartPaths": {
+          "type": "boolean",
+          "default": true,
+          "description": "Autocompleta rutas relativas reales en `src`, `href` e imports locales."
+        },
+        "litTemplateDx.colorDecorators": {
+          "type": "boolean",
+          "default": true,
+          "description": "Muestra color picker visual en atributos `style=\"...\"` y bloques `css`...``."
+        },
+        "litTemplateDx.litClassHelpers": {
+          "type": "boolean",
+          "default": true,
+          "description": "Autocompletado guiado de decoradores (`@property`, `@state`, `@query`, etc.), métodos del ciclo de vida Lit y directivas `unsafe*` con auto-import."
+        },
+        "litTemplateDx.typoAssist": {
+          "type": "boolean",
+          "default": true,
+          "description": "Asistente tolerante a transposiciones de letras (dislexia leve) con sugerencias y QuickFix suave (`¿Quisiste decir ...?`) en tags HTML, atributos, eventos, decoradores y ciclo de vida Lit."
+        },
+        "litTemplateDx.todoHighlight": {
+          "type": "boolean",
+          "default": true,
+          "description": "Resalta etiquetas TODO, FIXME, BUG, NOTE, HACK y PERF en comentarios de código y templates HTML."
+        },
+        "litTemplateDx.localComponentAutocomplete": {
+          "type": "string",
+          "enum": ["auto", "always", "off"],
+          "default": "auto",
+          "description": "Autocompletado de componentes Lit locales del proyecto actual con auto-import relativo y guía de parámetros. En modo `auto`, se desactiva automáticamente si detecta la extensión `devtoolscli.lit-nx-devlayer` instalada para evitar duplicados."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "build": "bun run scripts/build-vsix.ts",
+    "install:ext": "bun run build && code --install-extension dist/lit-template-dx.vsix --force"
+  },
+  "dependencies": {
+    "vscode-html-languageservice": "^5.5.0"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.2.15",
+    "@types/node": "^22.15.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.8.3",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.4.1"
+  }
+}

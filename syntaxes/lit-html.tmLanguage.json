@@ -1,0 +1,202 @@
+{
+  "scopeName": "lit-template-dx.html.injection",
+  "injectionSelector": "L:source.ts - (comment, string), L:source.tsx - (comment, string), L:source.js - (comment, string), L:source.jsx - (comment, string)",
+  "patterns": [
+    { "include": "#lit-html-tagged-template" },
+    { "include": "#lit-html-unsafe-call" },
+    { "include": "#lit-svg-tagged-template" },
+    { "include": "#lit-svg-unsafe-call" }
+  ],
+  "repository": {
+    "lit-html-tagged-template": {
+      "begin": "(?:\\b([A-Za-z_$][\\w$]*)(\\.)\\s*)?(html|staticHtml)\\s*(`)",
+      "beginCaptures": {
+        "1": { "name": "variable.other.object.ts" },
+        "2": { "name": "punctuation.accessor.ts" },
+        "3": { "name": "entity.name.function.tagged-template.ts" },
+        "4": { "name": "punctuation.definition.string.template.begin.ts" }
+      },
+      "end": "(`)",
+      "endCaptures": {
+        "1": { "name": "punctuation.definition.string.template.end.ts" }
+      },
+      "contentName": "meta.embedded.block.html.lit",
+      "patterns": [
+        { "include": "#lit-template-expression" },
+        { "include": "#lit-html-content" }
+      ]
+    },
+    "lit-html-unsafe-call": {
+      "begin": "\\b(unsafeHTML|unsafeMathML|unsafeStatic)\\s*(\\()\\s*(`)",
+      "beginCaptures": {
+        "1": { "name": "entity.name.function.ts" },
+        "2": { "name": "meta.brace.round.ts" },
+        "3": { "name": "punctuation.definition.string.template.begin.ts" }
+      },
+      "end": "(`)",
+      "endCaptures": {
+        "1": { "name": "punctuation.definition.string.template.end.ts" }
+      },
+      "contentName": "meta.embedded.block.html.lit",
+      "patterns": [
+        { "include": "#lit-template-expression" },
+        { "include": "#lit-html-content" }
+      ]
+    },
+    "lit-svg-tagged-template": {
+      "begin": "(?:\\b([A-Za-z_$][\\w$]*)(\\.)\\s*)?(svg)\\s*(`)",
+      "beginCaptures": {
+        "1": { "name": "variable.other.object.ts" },
+        "2": { "name": "punctuation.accessor.ts" },
+        "3": { "name": "entity.name.function.tagged-template.ts" },
+        "4": { "name": "punctuation.definition.string.template.begin.ts" }
+      },
+      "end": "(`)",
+      "endCaptures": {
+        "1": { "name": "punctuation.definition.string.template.end.ts" }
+      },
+      "contentName": "meta.embedded.block.svg.lit",
+      "patterns": [
+        { "include": "#lit-template-expression" },
+        { "include": "#lit-html-content" }
+      ]
+    },
+    "lit-svg-unsafe-call": {
+      "begin": "\\b(unsafeSVG)\\s*(\\()\\s*(`)",
+      "beginCaptures": {
+        "1": { "name": "entity.name.function.ts" },
+        "2": { "name": "meta.brace.round.ts" },
+        "3": { "name": "punctuation.definition.string.template.begin.ts" }
+      },
+      "end": "(`)",
+      "endCaptures": {
+        "1": { "name": "punctuation.definition.string.template.end.ts" }
+      },
+      "contentName": "meta.embedded.block.svg.lit",
+      "patterns": [
+        { "include": "#lit-template-expression" },
+        { "include": "#lit-html-content" }
+      ]
+    },
+    "lit-template-expression": {
+      "name": "meta.template.expression.ts",
+      "begin": "\\$\\{",
+      "beginCaptures": {
+        "0": { "name": "punctuation.definition.template-expression.begin.ts" }
+      },
+      "end": "\\}",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.template-expression.end.ts" }
+      },
+      "patterns": [
+        { "include": "source.ts" }
+      ]
+    },
+    "lit-html-content": {
+      "patterns": [
+        { "include": "#lit-html-comment" },
+        { "include": "#lit-custom-element-tag" },
+        { "include": "#lit-html-tag" },
+        { "include": "#lit-html-entity" }
+      ]
+    },
+    "lit-html-comment": {
+      "name": "comment.block.html",
+      "begin": "<!--",
+      "beginCaptures": {
+        "0": { "name": "punctuation.definition.comment.begin.html" }
+      },
+      "end": "-->",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.comment.end.html" }
+      }
+    },
+    "lit-custom-element-tag": {
+      "begin": "(</?)([a-z][a-z0-9]*-[a-z0-9-]*)",
+      "beginCaptures": {
+        "1": { "name": "punctuation.definition.tag.begin.html" },
+        "2": { "name": "entity.name.tag.custom.lit support.class.component.html" }
+      },
+      "end": "(/?>)",
+      "endCaptures": {
+        "1": { "name": "punctuation.definition.tag.end.html" }
+      },
+      "patterns": [
+        { "include": "#lit-template-expression" },
+        { "include": "#lit-tag-attributes" }
+      ]
+    },
+    "lit-html-tag": {
+      "begin": "(</?)([a-zA-Z][a-zA-Z0-9:]*)",
+      "beginCaptures": {
+        "1": { "name": "punctuation.definition.tag.begin.html" },
+        "2": { "name": "entity.name.tag.html" }
+      },
+      "end": "(/?>)",
+      "endCaptures": {
+        "1": { "name": "punctuation.definition.tag.end.html" }
+      },
+      "patterns": [
+        { "include": "#lit-template-expression" },
+        { "include": "#lit-tag-attributes" }
+      ]
+    },
+    "lit-tag-attributes": {
+      "patterns": [
+        {
+          "comment": "Lit event listener @event",
+          "match": "(?<=\\s)(@)([a-zA-Z_$][a-zA-Z0-9_$-]*)",
+          "captures": {
+            "1": { "name": "keyword.operator.event.lit" },
+            "2": { "name": "entity.other.attribute-name.event.lit entity.name.function.lit" }
+          }
+        },
+        {
+          "comment": "Lit boolean attribute ?disabled",
+          "match": "(?<=\\s)(\\?)([a-zA-Z_$][a-zA-Z0-9_$-]*)",
+          "captures": {
+            "1": { "name": "keyword.operator.boolean.lit" },
+            "2": { "name": "entity.other.attribute-name.boolean.lit constant.language.boolean.lit" }
+          }
+        },
+        {
+          "comment": "Lit JS property binding .items",
+          "match": "(?<=\\s)(\\.)([a-zA-Z_$][a-zA-Z0-9_$-]*)",
+          "captures": {
+            "1": { "name": "keyword.operator.property.lit" },
+            "2": { "name": "entity.other.attribute-name.property.lit variable.other.property.lit" }
+          }
+        },
+        {
+          "comment": "Standard HTML attribute",
+          "match": "(?<=\\s)([a-zA-Z_:][a-zA-Z0-9_.:-]*)",
+          "name": "entity.other.attribute-name.html"
+        },
+        {
+          "match": "=",
+          "name": "punctuation.separator.key-value.html"
+        },
+        {
+          "name": "string.quoted.double.html",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            { "include": "#lit-template-expression" }
+          ]
+        },
+        {
+          "name": "string.quoted.single.html",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            { "include": "#lit-template-expression" }
+          ]
+        }
+      ]
+    },
+    "lit-html-entity": {
+      "name": "constant.character.entity.html",
+      "match": "&(?:[a-zA-Z]+|#[0-9]+|#x[0-9a-fA-F]+);"
+    }
+  }
+}

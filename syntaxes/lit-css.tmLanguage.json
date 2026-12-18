@@ -1,0 +1,59 @@
+{
+  "scopeName": "lit-template-dx.css.injection",
+  "injectionSelector": "L:source.ts - (comment, string), L:source.tsx - (comment, string), L:source.js - (comment, string), L:source.jsx - (comment, string)",
+  "patterns": [
+    {
+      "begin": "(?:\\b([A-Za-z_$][\\w$]*)(\\.)\\s*)?(css)\\s*(`)",
+      "beginCaptures": {
+        "1": { "name": "variable.other.object.ts" },
+        "2": { "name": "punctuation.accessor.ts" },
+        "3": { "name": "entity.name.function.tagged-template.ts" },
+        "4": { "name": "punctuation.definition.string.template.begin.ts" }
+      },
+      "end": "(`)",
+      "endCaptures": {
+        "1": { "name": "punctuation.definition.string.template.end.ts" }
+      },
+      "contentName": "meta.embedded.block.css.lit",
+      "patterns": [
+        { "include": "#lit-template-expression" },
+        { "include": "source.css" }
+      ]
+    },
+    {
+      "begin": "(?:\\b([A-Za-z_$][\\w$]*)(\\.)\\s*)?(unsafeCSS)\\s*(\\()\\s*(`)",
+      "beginCaptures": {
+        "1": { "name": "variable.other.object.ts" },
+        "2": { "name": "punctuation.accessor.ts" },
+        "3": { "name": "entity.name.function.ts" },
+        "4": { "name": "meta.brace.round.ts" },
+        "5": { "name": "punctuation.definition.string.template.begin.ts" }
+      },
+      "end": "(`)",
+      "endCaptures": {
+        "1": { "name": "punctuation.definition.string.template.end.ts" }
+      },
+      "contentName": "meta.embedded.block.css.lit",
+      "patterns": [
+        { "include": "#lit-template-expression" },
+        { "include": "source.css" }
+      ]
+    }
+  ],
+  "repository": {
+    "lit-template-expression": {
+      "name": "meta.template.expression.ts",
+      "begin": "\\$\\{",
+      "beginCaptures": {
+        "0": { "name": "punctuation.definition.template-expression.begin.ts" }
+      },
+      "end": "\\}",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.template-expression.end.ts" }
+      },
+      "patterns": [
+        { "include": "source.ts" }
+      ]
+    }
+  }
+}
