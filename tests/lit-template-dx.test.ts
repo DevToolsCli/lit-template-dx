@@ -677,13 +677,126 @@ describe('Auto-updater core & latest-release installer checks', () => {
     expect(shouldRunBackgroundUpdateCheck(now - 13 * 60 * 60 * 1000, now, 12)).toBe(true);
   });
 
-  it('ensures install.sh and install.ps1 prioritize GitHub Releases latest download URL', () => {
-    const sh = fs.readFileSync(path.resolve(import.meta.dir, '..', 'docs', 'install.sh'), 'utf8');
-    const ps1 = fs.readFileSync(path.resolve(import.meta.dir, '..', 'docs', 'install.ps1'), 'utf8');
+  it('validates VSIX packaging, PNG icon, Pages-first scripts, UTF-8 BOM, and offline bash profile selection', () => {
+    const repoRoot = path.resolve(import.meta.dir, '..');
+    const distVsix = path.join(repoRoot, 'dist', 'lit-template-dx.vsix');
+    const docsVsix = path.join(repoRoot, 'docs', 'lit-template-dx.vsix');
+    const iconPath = path.join(repoRoot, 'media', 'icon.png');
+    const shPath = path.join(repoRoot, 'docs', 'install.sh');
+    const ps1Path = path.join(repoRoot, 'docs', 'install.ps1');
+
+    // 1. VSIX in dist/ and docs/ + PNG icon header + packaged icon entry
+    expect(fs.existsSync(distVsix)).toBe(true);
+    expect(fs.existsSync(docsVsix)).toBe(true);
+    const vsixBuf = fs.readFileSync(distVsix);
+    expect(vsixBuf.readUInt32LE(0)).toBe(0x04034b50);
+    expect(vsixBuf.length).toBeGreaterThan(2000);
+    expect(vsixBuf.includes(Buffer.from('extension/media/icon.png', 'utf8'))).toBe(true);
+
+    expect(fs.existsSync(iconPath)).toBe(true);
+    const iconBuf = fs.readFileSync(iconPath);
+    expect(Array.from(iconBuf.subarray(0, 8))).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+    // 2. Pages-first with cache-busting + GitHub Releases fallback
+    const sh = fs.readFileSync(shPath, 'utf8');
+    const ps1Buf = fs.readFileSync(ps1Path);
+    const ps1 = ps1Buf.toString('utf8');
+    const pagesUrl = 'https://devtoolscli.github.io/lit-template-dx/lit-template-dx.vsix';
     const latestUrl = 'https://github.com/DevToolsCli/lit-template-dx/releases/latest/download/lit-template-dx.vsix';
+    expect(sh).toContain(pagesUrl);
     expect(sh).toContain(latestUrl);
+    expect(ps1).toContain(pagesUrl);
     expect(ps1).toContain(latestUrl);
-    expect(sh.indexOf('"$RELEASE_VSIX_URL"')).toBeLessThan(sh.indexOf('PAGES_VSIX_URL}?t='));
-    expect(ps1.indexOf('$ReleaseVsixUrl -OutFile')).toBeLessThan(ps1.indexOf('$PagesVsixUrl?t='));
+    expect(sh.indexOf('PAGES_VSIX_URL}?t=')).toBeLessThan(sh.indexOf('"$RELEASE_VSIX_URL"'));
+    expect(ps1.indexOf('$PagesVsixUrl?t=')).toBeLessThan(ps1.indexOf('-Uri $ReleaseVsixUrl'));
+
+    // 3. UTF-8 BOM (EF BB BF) in install.ps1 and no irm | iex invocation
+    expect(Array.from(ps1Buf.subarray(0, 3))).toEqual([0xef, 0xbb, 0xbf]);
+    expect(ps1).not.toMatch(/irm\s+.*\|\s*iex/i);
+
+    // 4. Static bash syntax check + offline E2E profile selection on Unix
+    if (process.platform !== 'win32') {
+      const syntax = Bun.spawnSync(['bash', '-n', shPath]);
+      expect(syntax.exitCode).toBe(0);
+
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lit-template-dx-sh-'));
+      try {
+        const binDir = path.join(dir, 'bin');
+        fs.mkdirSync(binDir, { recursive: true });
+        const logFile = path.join(dir, 'editor-calls.log');
+        const fakeCode = path.join(binDir, 'code');
+        fs.writeFileSync(fakeCode, `#!/usr/bin/env bash\nprintf '%s\\n' "$*" >> "${logFile}"\nexit 0\n`, 'utf8');
+        fs.chmodSync(fakeCode, 0o755);
+
+        const storagePath = path.join(dir, 'storage.json');
+        fs.writeFileSync(
+          storagePath,
+          JSON.stringify({
+            userDataProfiles: [
+              { location: 'aaa', name: 'navi-flotip' },
+              { location: 'bbb', name: 'DevToolsCli' },
+              { location: 'dup', name: 'NAVI-FLOTIP' },
+            ],
+          }),
+          'utf8',
+        );
+
+        const baseEnv: Record<string, string> = {
+          ...(process.env as Record<string, string>),
+          PATH: `${binDir}:${process.env.PATH ?? ''}`,
+          LIT_TEMPLATE_DX_EDITOR: 'code',
+          LIT_TEMPLATE_DX_STORAGE_PATH: storagePath,
+          LIT_TEMPLATE_DX_VSIX_PATH: docsVsix,
+          LIT_TEMPLATE_DX_PROMPT_STDIN: '1',
+          CI: '',
+        };
+
+        // Pick profile 2 -> navi-flotip
+        const pickOne = Bun.spawnSync(['bash', shPath], {
+          stdin: Buffer.from('2\n'),
+          env: baseEnv,
+        });
+        expect(pickOne.exitCode).toBe(0);
+        expect(pickOne.stdout.toString()).toContain('2. navi-flotip');
+        const calls1 = fs.readFileSync(logFile, 'utf8').trim().split('\n');
+        expect(calls1.length).toBe(1);
+        expect(calls1[0]).toMatch(/^--profile navi-flotip --install-extension .+ --force$/);
+
+        // Pick option 4 -> All profiles (Default + 2 custom)
+        fs.writeFileSync(logFile, '', 'utf8');
+        const pickAll = Bun.spawnSync(['bash', shPath], {
+          stdin: Buffer.from('4\n'),
+          env: baseEnv,
+        });
+        expect(pickAll.exitCode).toBe(0);
+        const calls2 = fs.readFileSync(logFile, 'utf8').trim().split('\n');
+        expect(calls2.length).toBe(3);
+        expect(calls2[0]).toMatch(/^--install-extension .+ --force$/);
+        expect(calls2[1]).toMatch(/^--profile navi-flotip --install-extension .+ --force$/);
+        expect(calls2[2]).toMatch(/^--profile DevToolsCli --install-extension .+ --force$/);
+
+        // Pick option 5 -> manual profile entry
+        fs.writeFileSync(logFile, '', 'utf8');
+        const pickManual = Bun.spawnSync(['bash', shPath], {
+          stdin: Buffer.from('5\nperfil-manual\n'),
+          env: baseEnv,
+        });
+        expect(pickManual.exitCode).toBe(0);
+        const calls3 = fs.readFileSync(logFile, 'utf8').trim().split('\n');
+        expect(calls3.length).toBe(1);
+        expect(calls3[0]).toMatch(/^--profile perfil-manual --install-extension .+ --force$/);
+
+        // Cancel with q
+        fs.writeFileSync(logFile, '', 'utf8');
+        const cancelled = Bun.spawnSync(['bash', shPath], {
+          stdin: Buffer.from('q\n'),
+          env: baseEnv,
+        });
+        expect(cancelled.exitCode).toBe(0);
+        expect(fs.readFileSync(logFile, 'utf8').trim()).toBe('');
+      } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+      }
+    }
   });
 });

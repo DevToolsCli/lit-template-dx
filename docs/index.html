@@ -219,92 +219,277 @@
     <section class="section" id="instalar">
       <div class="container">
         <div class="section__head">
-          <h2>Instalación en VS Code</h2>
+          <h2>Instalación en VS Code (<code>devtoolscli.lit-template-dx</code>)</h2>
           <p>
-            El archivo <code>.vsix</code> compilado se hospeda directamente aquí en GitHub Pages y
-            en GitHub Releases. Instálalo con un solo comando o descarga manual.
+            El archivo <code>.vsix</code> compilado se hospeda en GitHub Pages y GitHub Releases.
+            El instalador detecta tu editor y tus perfiles de VS Code para preguntarte en cuál instalarla.
           </p>
         </div>
 
-        <div class="surface-card" data-pivot-group="install" data-autodetect-os="true">
-          <div class="pivot-tabs" role="tablist" aria-label="Sistema operativo">
-            <button class="pivot-tab active" role="tab" aria-selected="true" data-tab="linux">Linux / macOS</button>
-            <button class="pivot-tab" role="tab" aria-selected="false" data-tab="windows">Windows (PowerShell)</button>
-            <button class="pivot-tab" role="tab" aria-selected="false" data-tab="manual">Descarga manual (.vsix)</button>
+        <div class="stack-md">
+          <div class="surface-card" data-pivot-group="install">
+            <div class="pivot-tabs" role="tablist" aria-label="Métodos de instalación de la extensión">
+              <button class="pivot-tab active" type="button" role="tab" aria-selected="true" data-tab="ext-only">Instalador interactivo</button>
+              <button class="pivot-tab" type="button" role="tab" aria-selected="false" data-tab="ext-vsix">Descarga .vsix</button>
+              <button class="pivot-tab" type="button" role="tab" aria-selected="false" data-tab="ext-editors">Otros editores</button>
+            </div>
+
+            <div class="tab-panel active" data-panel="ext-only" role="tabpanel">
+              <div class="install-step">
+                <div class="step-label">
+                  <span>1. Linux / macOS — detecta editor y pregunta en qué perfil instalarla</span>
+                  <span class="badge badge--success">Sin npm · Pregunta el perfil</span>
+                </div>
+                <div class="code-box">
+                  <pre><code id="cmd-linux">curl -fsSL https://devtoolscli.github.io/lit-template-dx/install.sh | bash</code></pre>
+                  <button class="copy-btn" type="button" data-copy="cmd-linux">Copiar</button>
+                </div>
+              </div>
+
+              <div class="install-step">
+                <div class="step-label">
+                  <span>2. Windows (PowerShell) — detecta editor y pregunta en qué perfil instalarla</span>
+                  <a href="./install.ps1">Ver install.ps1 →</a>
+                </div>
+                <div class="code-box">
+                  <pre><code id="cmd-windows">curl.exe -fsSL https://devtoolscli.github.io/lit-template-dx/install.ps1 -o "$env:TEMP\install.ps1"; powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\install.ps1"</code></pre>
+                  <button class="copy-btn" type="button" data-copy="cmd-windows">Copiar</button>
+                </div>
+              </div>
+
+              <div class="install-step">
+                <div class="step-label">
+                  <span>3. Windows (CMD) — mismo instalador interactivo sin <code>| iex</code></span>
+                  <a href="./install.sh">Ver install.sh →</a>
+                </div>
+                <div class="code-box">
+                  <pre><code id="cmd-windows-cmd">curl.exe -fsSL https://devtoolscli.github.io/lit-template-dx/install.ps1 -o "%TEMP%\install.ps1" &amp;&amp; powershell -NoProfile -ExecutionPolicy Bypass -File "%TEMP%\install.ps1"</code></pre>
+                  <button class="copy-btn" type="button" data-copy="cmd-windows-cmd">Copiar</button>
+                </div>
+              </div>
+
+              <div class="message-bar" style="margin-top:1.1rem;">
+                <span class="message-bar__icon" aria-hidden="true">i</span>
+                <div>
+                  <strong>Selector de perfiles integrado:</strong> detecta automáticamente tu editor (<code>code</code>, <code>code-insiders</code>, <code>cursor</code>, <code>windsurf</code>, <code>agy</code> o <code>codium</code>) y tus perfiles de VS Code para elegir <em>Default</em>, uno específico, todos o escribirlo manualmente. Para modo no interactivo pasa <code>--profile</code> / <code>-Profile</code>, <code>--all-profiles</code> / <code>-AllProfiles</code> o <code>--default-profile</code> / <code>-DefaultProfile</code>. <a href="#extension-perfil">¿Prefieres copiar el comando directo con perfil? ↓</a>
+                </div>
+              </div>
+            </div>
+
+            <div class="tab-panel" data-panel="ext-vsix" role="tabpanel">
+              <div class="install-step">
+                <div class="step-label">
+                  <span>1. Descarga el archivo <code>.vsix</code> oficial</span>
+                  <span class="badge badge--info">VS Code ^1.85.0</span>
+                </div>
+                <div class="manual-links">
+                  <a class="manual-card" href="./lit-template-dx.vsix" download="lit-template-dx.vsix">
+                    <strong>Descargar lit-template-dx.vsix</strong>
+                    <span>Paquete listo para instalar manualmente o sin conexión.</span>
+                  </a>
+                  <a
+                    class="manual-card"
+                    href="https://github.com/DevToolsCli/lit-template-dx/releases/latest"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <strong>Último GitHub Release</strong>
+                    <span>Historial de versiones, notas de cambio y paquete <code>.vsix</code> publicado.</span>
+                  </a>
+                </div>
+              </div>
+
+              <div class="install-step">
+                <div class="step-label">
+                  <span>2. Instala el archivo <code>.vsix</code> desde tu terminal</span>
+                </div>
+                <div class="code-box">
+                  <pre><code id="cmd-ext-vsix">code --install-extension lit-template-dx.vsix --force</code></pre>
+                  <button class="copy-btn" type="button" data-copy="cmd-ext-vsix">Copiar</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="tab-panel" data-panel="ext-editors" role="tabpanel">
+              <div class="install-step">
+                <div class="step-label">
+                  <span>Elegir editor desde consola (Linux / macOS)</span>
+                  <span class="badge badge--info">code · code-insiders · cursor · windsurf · agy · codium</span>
+                </div>
+                <div class="code-box">
+                  <pre><code id="cmd-ext-editors-unix">curl -fsSL https://devtoolscli.github.io/lit-template-dx/install.sh | bash -s -- --editor cursor
+curl -fsSL https://devtoolscli.github.io/lit-template-dx/install.sh | bash -s -- --editor windsurf
+curl -fsSL https://devtoolscli.github.io/lit-template-dx/install.sh | bash -s -- --editor agy
+curl -fsSL https://devtoolscli.github.io/lit-template-dx/install.sh | bash -s -- --editor codium</code></pre>
+                  <button class="copy-btn" type="button" data-copy="cmd-ext-editors-unix">Copiar</button>
+                </div>
+              </div>
+
+              <div class="install-step">
+                <div class="step-label">
+                  <span>O instalar un <code>.vsix</code> descargado directamente con el comando de tu editor</span>
+                </div>
+                <div class="code-box">
+                  <pre><code id="cmd-ext-editors-vsix">cursor --install-extension lit-template-dx.vsix --force
+windsurf --install-extension lit-template-dx.vsix --force
+agy --install-extension lit-template-dx.vsix --force
+codium --install-extension lit-template-dx.vsix --force</code></pre>
+                  <button class="copy-btn" type="button" data-copy="cmd-ext-editors-vsix">Copiar</button>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div class="tab-panel active" data-panel="linux">
-            <div class="install-step">
-              <div class="step-label">
-                <span>Instalación rápida en 1 línea (detecta <code>code</code>, <code>cursor</code> o <code>windsurf</code>)</span>
-                <span class="badge badge--success">Recomendado</span>
+          <div id="extension-perfil" class="surface-card profile-builder">
+            <div class="profile-builder__head">
+              <div class="profile-builder__eyebrow">
+                <span class="badge badge--warn">Perfiles de VS Code</span>
+                <span class="badge badge--info" id="profile-status-badge">Ejemplo: mi-perfil</span>
               </div>
-              <div class="code-box">
-                <pre><code id="cmd-linux">curl -fsSL https://devtoolscli.github.io/lit-template-dx/install.sh | bash</code></pre>
-                <button class="copy-btn" type="button" data-copy="cmd-linux">Copiar</button>
+              <h3>¿Usas un perfil en VS Code? Arma tu comando con <code>--profile</code></h3>
+              <p>
+                Si la terminal dice que la extensión se instaló pero no aparece en tu ventana, estás dentro de un
+                <strong>perfil</strong> y sin <code>--profile</code> se instala en el perfil predeterminado (<em>Default</em>).
+                Escribe el nombre exacto de tu perfil para armar el comando listo para copiar.
+              </p>
+            </div>
+
+            <div class="profile-builder__controls">
+              <div class="field field--grow">
+                <label class="field__label" for="profile-name-input">Nombre del perfil</label>
+                <div class="field__input-wrap">
+                  <input
+                    id="profile-name-input"
+                    class="text-input"
+                    type="text"
+                    placeholder="ej. navi-flotip"
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                  <button
+                    type="button"
+                    id="profile-clear-btn"
+                    class="btn btn--quiet btn--xs"
+                    hidden
+                    aria-label="Limpiar nombre del perfil"
+                  >
+                    Limpiar
+                  </button>
+                </div>
+                <span class="field__hint">
+                  Lo ves en la esquina inferior izquierda de VS Code o con <code>Ctrl+Shift+P</code> → <code>Profiles: Switch Profile</code>.
+                </span>
+              </div>
+
+              <div class="field">
+                <label class="field__label" for="profile-editor-select">Editor</label>
+                <select id="profile-editor-select" class="select">
+                  <option value="code" selected>VS Code (code)</option>
+                  <option value="code-insiders">VS Code Insiders (code-insiders)</option>
+                  <option value="cursor">Cursor (cursor)</option>
+                  <option value="windsurf">Windsurf (windsurf)</option>
+                  <option value="agy">Antigravity (agy)</option>
+                  <option value="codium">VSCodium (codium)</option>
+                </select>
               </div>
             </div>
-            <div class="install-step">
-              <div class="step-label">
-                <span>Alternativa directa sin script</span>
-                <a href="./install.sh">Ver install.sh →</a>
+
+            <div data-pivot-group id="profile-pivot-group">
+              <div class="pivot-tabs" role="tablist" aria-label="Consola para comando con perfil">
+                <button class="pivot-tab active" type="button" role="tab" aria-selected="true" data-tab="prof-ps">Windows (PowerShell)</button>
+                <button class="pivot-tab" type="button" role="tab" aria-selected="false" data-tab="prof-cmd">Windows (CMD)</button>
+                <button class="pivot-tab" type="button" role="tab" aria-selected="false" data-tab="prof-unix">Linux / macOS</button>
               </div>
-              <div class="code-box">
-                <pre><code id="cmd-linux-direct">curl -fsSL https://devtoolscli.github.io/lit-template-dx/lit-template-dx.vsix -o /tmp/lit-template-dx.vsix &amp;&amp; code --install-extension /tmp/lit-template-dx.vsix --force</code></pre>
-                <button class="copy-btn" type="button" data-copy="cmd-linux-direct">Copiar</button>
+
+              <div class="tab-panel active" data-panel="prof-ps" role="tabpanel">
+                <div class="install-step">
+                  <div class="step-label">
+                    <span>1. Con el instalador automático <code>install.ps1</code> (pasa el perfil directamente)</span>
+                    <span class="badge badge--success">Recomendado</span>
+                  </div>
+                  <div class="code-box">
+                    <pre><code id="cmd-prof-ps-script">curl.exe -fsSL https://devtoolscli.github.io/lit-template-dx/install.ps1 -o "$env:TEMP\install.ps1"; powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\install.ps1" -Profile "mi-perfil"</code></pre>
+                    <button class="copy-btn" type="button" data-copy="cmd-prof-ps-script">Copiar</button>
+                  </div>
+                </div>
+
+                <div class="install-step">
+                  <div class="step-label">
+                    <span>2. Descargar e instalar directamente sin script (1 línea)</span>
+                  </div>
+                  <div class="code-box">
+                    <pre><code id="cmd-prof-ps-full">curl.exe -fsSL https://devtoolscli.github.io/lit-template-dx/lit-template-dx.vsix -o "$env:TEMP\lit-template-dx.vsix"; code --profile "mi-perfil" --install-extension "$env:TEMP\lit-template-dx.vsix" --force</code></pre>
+                    <button class="copy-btn" type="button" data-copy="cmd-prof-ps-full">Copiar</button>
+                  </div>
+                </div>
+
+                <div class="install-step">
+                  <div class="step-label">
+                    <span>3. Si ya tienes el <code>.vsix</code> descargado en <code>$env:TEMP</code></span>
+                  </div>
+                  <div class="code-box">
+                    <pre><code id="cmd-prof-ps-only">code --profile "mi-perfil" --install-extension "$env:TEMP\lit-template-dx.vsix" --force</code></pre>
+                    <button class="copy-btn" type="button" data-copy="cmd-prof-ps-only">Copiar</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tab-panel" data-panel="prof-cmd" role="tabpanel">
+                <div class="install-step">
+                  <div class="step-label">
+                    <span>1. Descargar e instalar directamente en tu perfil (CMD)</span>
+                    <span class="badge badge--success">Sin npm</span>
+                  </div>
+                  <div class="code-box">
+                    <pre><code id="cmd-prof-cmd-full">curl.exe -fsSL https://devtoolscli.github.io/lit-template-dx/lit-template-dx.vsix -o "%TEMP%\lit-template-dx.vsix" &amp;&amp; code --profile "mi-perfil" --install-extension "%TEMP%\lit-template-dx.vsix" --force</code></pre>
+                    <button class="copy-btn" type="button" data-copy="cmd-prof-cmd-full">Copiar</button>
+                  </div>
+                </div>
+
+                <div class="install-step">
+                  <div class="step-label">
+                    <span>2. Si ya tienes el <code>.vsix</code> descargado en <code>%TEMP%</code></span>
+                  </div>
+                  <div class="code-box">
+                    <pre><code id="cmd-prof-cmd-only">code --profile "mi-perfil" --install-extension "%TEMP%\lit-template-dx.vsix" --force</code></pre>
+                    <button class="copy-btn" type="button" data-copy="cmd-prof-cmd-only">Copiar</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tab-panel" data-panel="prof-unix" role="tabpanel">
+                <div class="install-step">
+                  <div class="step-label">
+                    <span>1. Descargar e instalar directamente en tu perfil (Linux / macOS)</span>
+                    <span class="badge badge--success">Sin npm</span>
+                  </div>
+                  <div class="code-box">
+                    <pre><code id="cmd-prof-unix-full">curl -fsSL https://devtoolscli.github.io/lit-template-dx/lit-template-dx.vsix -o /tmp/lit-template-dx.vsix &amp;&amp; code --profile "mi-perfil" --install-extension /tmp/lit-template-dx.vsix --force</code></pre>
+                    <button class="copy-btn" type="button" data-copy="cmd-prof-unix-full">Copiar</button>
+                  </div>
+                </div>
+
+                <div class="install-step">
+                  <div class="step-label">
+                    <span>2. Con el instalador automático <code>install.sh</code></span>
+                  </div>
+                  <div class="code-box">
+                    <pre><code id="cmd-prof-unix-script">curl -fsSL https://devtoolscli.github.io/lit-template-dx/install.sh | bash -s -- --profile "mi-perfil"</code></pre>
+                    <button class="copy-btn" type="button" data-copy="cmd-prof-unix-script">Copiar</button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
-          <div class="tab-panel" data-panel="windows">
-            <div class="install-step">
-              <div class="step-label">
-                <span>Instalación rápida en 1 línea (PowerShell)</span>
-                <span class="badge badge--info">Windows</span>
-              </div>
-              <div class="code-box">
-                <pre><code id="cmd-windows">irm https://devtoolscli.github.io/lit-template-dx/install.ps1 | iex</code></pre>
-                <button class="copy-btn" type="button" data-copy="cmd-windows">Copiar</button>
-              </div>
+          <div class="message-bar">
+            <span class="message-bar__icon" aria-hidden="true">i</span>
+            <div>
+              <strong>Convivencia automática con <code>lit-nx-devlayer</code>:</strong> si tienes
+              instalada <code>devtoolscli.lit-nx-devlayer</code>, <code>lit-template-dx</code> cede
+              automáticamente el autocompletado de componentes locales para evitar duplicados. En
+              proyectos Lit estándar (sin Nx) opera de forma 100% autónoma.
             </div>
-            <div class="install-step">
-              <div class="step-label">
-                <span>Alternativa directa sin script</span>
-                <a href="./install.ps1">Ver install.ps1 →</a>
-              </div>
-              <div class="code-box">
-                <pre><code id="cmd-windows-direct">Invoke-WebRequest https://devtoolscli.github.io/lit-template-dx/lit-template-dx.vsix -OutFile "$env:TEMP\lit-template-dx.vsix"; code --install-extension "$env:TEMP\lit-template-dx.vsix" --force</code></pre>
-                <button class="copy-btn" type="button" data-copy="cmd-windows-direct">Copiar</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="tab-panel" data-panel="manual">
-            <div class="manual-links">
-              <a class="manual-card" href="./lit-template-dx.vsix" download>
-                <strong>lit-template-dx.vsix (GitHub Pages)</strong>
-                <span>Descarga directa del paquete compilado para VS Code / Cursor / Windsurf.</span>
-              </a>
-              <a
-                class="manual-card"
-                href="https://github.com/DevToolsCli/lit-template-dx/releases/latest"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <strong>Último GitHub Release</strong>
-                <span>Historial de versiones, notas de cambio y artefactos publicados.</span>
-              </a>
-            </div>
-          </div>
-        </div>
-
-        <div class="message-bar" style="margin-top:1.1rem;">
-          <span class="message-bar__icon" aria-hidden="true">i</span>
-          <div>
-            <strong>Convivencia automática con <code>lit-nx-devlayer</code>:</strong> si tienes
-            instalada <code>devtoolscli.lit-nx-devlayer</code>, <code>lit-template-dx</code> cede
-            automáticamente el autocompletado de componentes locales para evitar duplicados. En
-            proyectos Lit estándar (sin Nx) opera de forma 100% autónoma.
           </div>
         </div>
       </div>

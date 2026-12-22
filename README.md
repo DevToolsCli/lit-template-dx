@@ -19,17 +19,22 @@
 
 ## Instalación rápida
 
-### Linux / macOS
+### Linux / macOS (detecta editor y pregunta en qué perfil instalar)
 ```bash
 curl -fsSL https://devtoolscli.github.io/lit-template-dx/install.sh | bash
 ```
 
-### Windows (PowerShell)
+### Windows (PowerShell, sin `| iex`)
 ```powershell
-irm https://devtoolscli.github.io/lit-template-dx/install.ps1 | iex
+curl.exe -fsSL https://devtoolscli.github.io/lit-template-dx/install.ps1 -o "$env:TEMP\install.ps1"; powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\install.ps1"
 ```
 
-*(Detectan automáticamente `code`, `code-insiders`, `cursor` o `windsurf` y descargan el `.vsix` validando su firma ZIP antes de instalarlo.)*
+### Windows (CMD)
+```cmd
+curl.exe -fsSL https://devtoolscli.github.io/lit-template-dx/install.ps1 -o "%TEMP%\install.ps1" && powershell -NoProfile -ExecutionPolicy Bypass -File "%TEMP%\install.ps1"
+```
+
+*(Detectan automáticamente `code`, `code-insiders`, `cursor`, `windsurf`, `agy` o `codium` y tus perfiles de VS Code para elegir **Default**, un perfil concreto, **Todos** o escribir uno manualmente. También soportan `--profile` / `-Profile`, `--all-profiles` / `-AllProfiles`, `--default-profile` / `-DefaultProfile`, `--editor` / `-Editor` y `--uninstall` / `-Uninstall`.)*
 
 También puedes descargar [lit-template-dx.vsix](https://devtoolscli.github.io/lit-template-dx/lit-template-dx.vsix) e instalarlo en VS Code desde **Extensiones → `...` → Instalar desde VSIX...**.
 
