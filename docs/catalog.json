@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "category": "extensions",
+  "categoryLabel": "Extensiones de VS Code",
+  "categoryDescription": "Extensiones independientes que solo se instalan en el editor.",
+  "categoryOrder": 3,
+  "types": ["vscode-extension"]
+}
